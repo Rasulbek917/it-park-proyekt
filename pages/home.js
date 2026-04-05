@@ -29,7 +29,7 @@ export const renderHome = async () => {
     ];
 
     const coursesHTML = `
-        <section class="page-section">
+        <section id="courses-section" class="page-section">
             <div class="container">
                 <h2 style="text-align: center; margin-bottom: 3rem;" class="fade-in-up">Bizning Kurslar</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
@@ -52,7 +52,7 @@ export const renderHome = async () => {
 
     // Teachers Section
     const teachersHTML = `
-        <section class="page-section" style="background: rgba(0,0,0,0.02);">
+        <section id="teachers-section" class="page-section" style="background: rgba(0,0,0,0.02);">
             <div class="container">
                 <h2 style="text-align: center; margin-bottom: 3rem;" class="fade-in-up">Tajribali O'qituvchilar</h2>
                 <div class="grid grid-cols-1 md:grid-cols-4">
@@ -72,7 +72,7 @@ export const renderHome = async () => {
 
     // Footer
     const footerHTML = `
-        <footer style="background-color: var(--bg-card); border-top: 1px solid var(--border-color); padding: 3rem 0; margin-top: auto;">
+        <footer id="footer-section" style="background-color: var(--bg-card); border-top: 1px solid var(--border-color); padding: 3rem 0; margin-top: auto;">
             <div class="container flex justify-between items-center" style="gap:2rem; flex-wrap:wrap;">
                 <div>
                     <h2 style="color: var(--accent-color); margin-bottom: 1rem;">IT PARK</h2>

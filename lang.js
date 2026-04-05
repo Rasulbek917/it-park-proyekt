@@ -14,7 +14,12 @@ const translations = {
         save: "Saqlash va O'zgarishlarni Qo'llash ✅",
         dark: "Tungi (Dark) 🌙",
         light: "Kunduzgi (Light) ☀️",
-        success: "Muvaffaqiyatli Saqlandi! 🎉"
+        success: "Muvaffaqiyatli Saqlandi! 🎉",
+        nav_courses: "Kurslar",
+        nav_teachers: "Mutaxassislar",
+        nav_langs: "Tillar",
+        nav_about: "Biz haqimizda",
+        nav_login: "Tizimga Kirish"
     },
     en: {
         dashboard: "Dashboard",
@@ -31,7 +36,12 @@ const translations = {
         save: "Save and Apply Changes ✅",
         dark: "Dark Mode 🌙",
         light: "Light Mode ☀️",
-        success: "Successfully Saved! 🎉"
+        success: "Successfully Saved! 🎉",
+        nav_courses: "Courses",
+        nav_teachers: "Mentors",
+        nav_langs: "Languages",
+        nav_about: "About Us",
+        nav_login: "Login"
     },
     ru: {
         dashboard: "Панель",
@@ -48,7 +58,12 @@ const translations = {
         save: "Сохранить и Применить ✅",
         dark: "Темная тема 🌙",
         light: "Светлая тема ☀️",
-        success: "Успешно сохранено! 🎉"
+        success: "Успешно сохранено! 🎉",
+        nav_courses: "Курсы",
+        nav_teachers: "Менторы",
+        nav_langs: "Языки",
+        nav_about: "О нас",
+        nav_login: "Войти"
     }
 };
 
