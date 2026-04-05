@@ -10,10 +10,10 @@ export const renderAdmin = async () => {
     // Mount Sidebar
     container.appendChild(renderSidebar());
 
-    const users = getAllUsers();
+    const users = await getAllUsers();
     const leads = await getApplications();
     const courses = await getCourses();
-    const assignments = JSON.parse(localStorage.getItem('mockStudentAssignments')) || [];
+    const assignments = await getAssignments(); 
     const students = users.filter(u => u.role === 'student');
     const teachers = users.filter(u => u.role === 'teacher');
     
@@ -34,7 +34,7 @@ export const renderAdmin = async () => {
         if (c) expectedRevenue += c.price;
     });
     
-    const payments = JSON.parse(localStorage.getItem('mockPayments')) || [];
+    const payments = await getPayments();
     let totalPaid = 0;
     payments.forEach(p => { totalPaid += Number(p.amount) || 0; });
     const unpaid = Math.max(0, expectedRevenue - totalPaid);
@@ -431,10 +431,8 @@ export const renderAdmin = async () => {
                         leadName
                     );
                     
-                    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB'));
-                    const createdU = dbUsers.find(u => u.uid === acc.uid);
-                    createdU.dob = modalNode.querySelector('#leadDob').value;
-                    localStorage.setItem('mockUsersDB', JSON.stringify(dbUsers));
+                    // Update DOB specifically
+                    await updateUserCredentials(acc.uid, modalNode.querySelector('#leadLogin').value, null, { dob: modalNode.querySelector('#leadDob').value });
 
                     await deleteApplication(leadId);
 
@@ -527,7 +525,7 @@ export const renderAdmin = async () => {
             modalNode.querySelector('#editUserForm').addEventListener('submit', async (formEvent) => {
                 formEvent.preventDefault();
                 try {
-                    updateUserCredentials(uid, modalNode.querySelector('#editLogin').value, modalNode.querySelector('#editPass').value);
+                    await updateUserCredentials(uid, modalNode.querySelector('#editLogin').value, modalNode.querySelector('#editPass').value);
                     document.body.removeChild(modalNode);
                     window.dispatchEvent(new HashChangeEvent("hashchange"));
                 } catch(error) {
@@ -565,7 +563,7 @@ export const renderAdmin = async () => {
     // 6. Assignment Logic
     const assignForm = container.querySelector('#assignStudentForm');
     if(assignForm) {
-        assignForm.onsubmit = (e) => {
+        assignForm.onsubmit = async (e) => {
             e.preventDefault();
             const studentEmail = container.querySelector('#assignStudentEmail').value;
             const courseId = container.querySelector('#assignCourseId').value;
@@ -584,8 +582,7 @@ export const renderAdmin = async () => {
                 return;
             }
 
-            assignments.push({ id: 'ass_' + Date.now(), studentId, courseId, date: new Date().toISOString() });
-            localStorage.setItem('mockStudentAssignments', JSON.stringify(assignments));
+            await assignStudent({ studentId, courseId, date: new Date().toISOString() });
             
             alert(`Muvaffaqiyatli!\nO'quvchi guruh safiga qo'shildi.`);
             window.dispatchEvent(new HashChangeEvent("hashchange"));

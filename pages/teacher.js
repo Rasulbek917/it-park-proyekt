@@ -9,11 +9,12 @@ export const renderTeacher = async () => {
 
     // Main Content
     const allCourses = await getCourses();
-    const students = getAllUsers().filter(u => u.role === 'student');
+    const allUsers = await getAllUsers();
+    const students = allUsers.filter(u => u.role === 'student');
     
     // 1. Teacher sees only their own courses
     const myCourses = allCourses.filter(c => c.teacher === currentUser.uid);
-    const assignments = JSON.parse(localStorage.getItem('mockStudentAssignments')) || [];
+    const assignments = await getAssignments();
     
     const contentHTML = `
         <div class="dashboard-content fade-in-up">

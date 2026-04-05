@@ -1,21 +1,12 @@
-import { db } from './firebase-config.js';
-import { 
-  signInWithEmailAndPassword, 
-  signOut, 
-  onAuthStateChanged 
-} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { rtdb } from './firebase-config.js';
+import { ref, get, set, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 // Basic state wrapper
 export let currentUser = null;
 export let userRole = null; // 'student', 'teacher', 'admin', 'reception'
 
-// MOCK LOCAL DATABASE Initialization if not present
-if (!localStorage.getItem('mockUsersDB')) {
-    localStorage.setItem('mockUsersDB', JSON.stringify([
-        { uid: 'admin_1', email: 'admin', password: 'admin', role: 'admin', name: 'Maxsus Admin' }
-    ]));
-}
+// We no longer initialize a 'mockUsersDB' locally.
+// Instead, if the cloud DB holds no users, we will seed an admin on first run dynamically.
 
 export const mockLoginData = () => {
     const storedUser = localStorage.getItem('mockUserSession');
@@ -30,20 +21,20 @@ export const createSystemAccount = async (email, password, role, name) => {
     // Only admins should ideally call this, but we handle it safely.
     if(userRole !== 'admin') throw new Error("Only admins can create accounts!");
     
-    // In Mock mode:
-    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    // In Realtime DB:
+    let dbUsers = await getAllUsers();
     if(dbUsers.find(u => u.email === email)) throw new Error("This login already exists.");
     
     const newUser = { uid: "user_" + Date.now(), email, password, role, name };
     dbUsers.push(newUser);
-    localStorage.setItem('mockUsersDB', JSON.stringify(dbUsers));
     
+    await set(ref(rtdb, 'mockUsersDB'), dbUsers);
     return newUser;
 };
 
 export const loginUser = async (email, password) => {
-    // Check Mock DB
-    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    // Check Realtime DB
+    const dbUsers = await getAllUsers();
     const foundUser = dbUsers.find(u => u.email === email && u.password === password);
     
     if (foundUser) {
@@ -54,7 +45,7 @@ export const loginUser = async (email, password) => {
         return sessionUser;
     }
     
-    throw new Error("Invalid login credentials.");
+    throw new Error("Invalid login credentials!");
 };
 
 export const logoutUser = async () => {
@@ -74,30 +65,48 @@ export const initAuthListener = (callback) => {
     */
 };
 
-export const getAllUsers = () => {
-    return JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+export const getAllUsers = async () => {
+    const dbRef = ref(rtdb);
+    try {
+        const snapshot = await get(child(dbRef, 'mockUsersDB'));
+        if (snapshot.exists()) {
+            return snapshot.val();
+        } else {
+            // Seed default admin specifically for first deployment
+            const defaultAdmin = [{ uid: 'admin_1', email: 'admin', password: 'admin', role: 'admin', name: 'Maxsus Admin' }];
+            await set(ref(rtdb, 'mockUsersDB'), defaultAdmin);
+            return defaultAdmin;
+        }
+    } catch (e) {
+        console.error("Auth DB Error:", e);
+        return [];
+    }
 };
 
-export const updateUserCredentials = (uid, newEmail, newPassword) => {
+export const updateUserCredentials = async (uid, newEmail, newPassword, extraData = {}) => {
     if(userRole !== 'admin') throw new Error("Only admins can update accounts!");
-    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    const dbUsers = await getAllUsers();
     const userIndex = dbUsers.findIndex(u => u.uid === uid);
     if(userIndex > -1) {
-        if(dbUsers.find(u => u.email === newEmail && u.uid !== uid)) throw new Error("This login is already used by another account.");
-        dbUsers[userIndex].email = newEmail;
+        if(newEmail && dbUsers.find(u => u.email === newEmail && u.uid !== uid)) throw new Error("This login is already used by another account.");
+        if(newEmail) dbUsers[userIndex].email = newEmail;
         if (newPassword) dbUsers[userIndex].password = newPassword;
-        localStorage.setItem('mockUsersDB', JSON.stringify(dbUsers));
+        
+        // Merge extra data (like dob)
+        dbUsers[userIndex] = { ...dbUsers[userIndex], ...extraData };
+        
+        await set(ref(rtdb, 'mockUsersDB'), dbUsers);
     } else {
         throw new Error("User not found!");
     }
 };
 
-export const deleteUserAccount = (uid) => {
+export const deleteUserAccount = async (uid) => {
     if(userRole !== 'admin') throw new Error("Only admins can delete accounts!");
-    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    const dbUsers = await getAllUsers();
     const newUsers = dbUsers.filter(u => u.uid !== uid);
     if(newUsers.length === dbUsers.length) {
         throw new Error("User not found!");
     }
-    localStorage.setItem('mockUsersDB', JSON.stringify(newUsers));
+    await set(ref(rtdb, 'mockUsersDB'), newUsers);
 };

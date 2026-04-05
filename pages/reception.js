@@ -8,7 +8,7 @@ export const renderReception = async () => {
     container.appendChild(renderSidebar());
 
     // Filter only students from all users
-    const allUsers = getAllUsers();
+    const allUsers = await getAllUsers();
     const students = allUsers.filter(u => u.role === 'student');
     const payments = await getPayments();
 
