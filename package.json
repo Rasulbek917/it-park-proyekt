@@ -1,0 +1,24 @@
+{
+  "name": "it-park",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rasulbek917/onlayn-maktab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Rasulbek917/onlayn-maktab/issues"
+  },
+  "homepage": "https://github.com/Rasulbek917/onlayn-maktab#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

@@ -1,5 +1,6 @@
 import { userRole, currentUser, logoutUser } from '../auth.js';
 import { navigate } from '../router.js';
+import { t } from '../lang.js';
 
 export const renderSidebar = () => {
     let links = '';
@@ -9,9 +10,11 @@ export const renderSidebar = () => {
 
     if (userRole === 'admin') {
         links = `
-            <a href="#admin" class="sidebar-link ${isActive('#admin')}">Dashboard</a>
-            <a href="#admin" class="sidebar-link">Users</a>
-            <a href="#admin" class="sidebar-link">Courses</a>
+            <a href="#admin" class="sidebar-link ${window.location.hash === '#admin' || !window.location.hash ? 'active' : ''}">${t('dashboard')}</a>
+            <a href="#admin-users" class="sidebar-link ${window.location.hash === '#admin-users' ? 'active' : ''}">${t('users')}</a>
+            <a href="#admin-people" class="sidebar-link ${window.location.hash === '#admin-people' ? 'active' : ''}">${t('people')}</a>
+            <a href="#admin-courses" class="sidebar-link ${window.location.hash === '#admin-courses' ? 'active' : ''}">${t('courses')}</a>
+            <a href="#admin-leads" class="sidebar-link ${window.location.hash === '#admin-leads' ? 'active' : ''}">${t('leads')}</a>
         `;
     } else if (userRole === 'reception') {
         links = `
@@ -41,8 +44,11 @@ export const renderSidebar = () => {
             </span>
         </div>
         ${links}
-        <div style="margin-top: auto;">
-            <button id="logoutBtn" class="btn btn-outline" style="width: 100%;">Logout</button>
+        <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+            <a href="#settings" class="sidebar-link ${isActive('#settings')}">${t('settings')}</a>
+        </div>
+        <div style="margin-top: auto; padding-top: 1rem;">
+            <button id="logoutBtn" class="btn btn-outline" style="width: 100%;">${t('logout')}</button>
         </div>
     `;
 

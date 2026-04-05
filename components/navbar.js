@@ -21,12 +21,21 @@ export const renderNavbar = () => {
     return `
         <nav class="navbar fade-in">
             <div class="container">
-                <div class="nav-brand">Najot Ta'lim</div>
+                <div class="nav-brand flex items-center gap-2">
+                    <span class="bg-white text-black px-2 py-0.5 rounded-md text-sm font-black">IT Park</span>
+                </div>
                 <div class="nav-links">
-                    <a href="#home" class="btn btn-outline" style="border:none;">Asosiy</a>
-                    <a href="#login" class="btn btn-outline" style="border:none;">Tizimga Kirish</a>
-                    <a href="#register" class="btn btn-primary" style="margin-right: 0.5rem;">Ro'yxatdan o'tish</a>
-                    <button id="themeToggle" class="theme-toggle-btn">${themeIcon}</button>
+                    <a href="#home" class="btn btn-outline" style="border:none;">Kurslar</a>
+                    <a href="#home" class="btn btn-outline" style="border:none;">Mutaxassislar</a>
+                    <a href="#home" class="btn btn-outline" style="border:none;">Tillar</a>
+                    <a href="#home" class="btn btn-outline" style="border:none;">Biz haqimizda</a>
+                    <select class="form-input language-selector" style="width:auto; padding: 0.3rem 2rem 0.3rem 1rem; border: none; background-color: rgba(255,255,255,0.05); color: #fff;">
+                        <option value="uz">UZ</option>
+                        <option value="ru">RU</option>
+                        <option value="en">EN</option>
+                    </select>
+                    <a href="#login" class="btn btn-primary" style="margin-left: 1rem;">Login</a>
+                    <button id="themeToggle" class="theme-toggle-btn" style="margin-left: 0.5rem;">${themeIcon}</button>
                 </div>
             </div>
         </nav>

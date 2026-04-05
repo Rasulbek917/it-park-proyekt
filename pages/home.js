@@ -7,7 +7,7 @@ export const renderHome = async () => {
     // Hero Section (IT Park)
     const heroHTML = `
         <section class="hero fade-in" style="background: none; border: none; padding-top: 6rem;">
-            <div class="container">
+            <div class="container" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
                 <div style="display:inline-block; padding: 0.3rem 1rem; background: rgba(16,185,129,0.1); color: var(--accent-color); border-radius: 2rem; font-weight:700; margin-bottom: 1rem; border: 1px solid var(--accent-color);">
                     IT PARK UZBEKISTAN
                 </div>

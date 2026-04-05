@@ -77,3 +77,27 @@ export const initAuthListener = (callback) => {
 export const getAllUsers = () => {
     return JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
 };
+
+export const updateUserCredentials = (uid, newEmail, newPassword) => {
+    if(userRole !== 'admin') throw new Error("Only admins can update accounts!");
+    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    const userIndex = dbUsers.findIndex(u => u.uid === uid);
+    if(userIndex > -1) {
+        if(dbUsers.find(u => u.email === newEmail && u.uid !== uid)) throw new Error("This login is already used by another account.");
+        dbUsers[userIndex].email = newEmail;
+        if (newPassword) dbUsers[userIndex].password = newPassword;
+        localStorage.setItem('mockUsersDB', JSON.stringify(dbUsers));
+    } else {
+        throw new Error("User not found!");
+    }
+};
+
+export const deleteUserAccount = (uid) => {
+    if(userRole !== 'admin') throw new Error("Only admins can delete accounts!");
+    const dbUsers = JSON.parse(localStorage.getItem('mockUsersDB') || '[]');
+    const newUsers = dbUsers.filter(u => u.uid !== uid);
+    if(newUsers.length === dbUsers.length) {
+        throw new Error("User not found!");
+    }
+    localStorage.setItem('mockUsersDB', JSON.stringify(newUsers));
+};

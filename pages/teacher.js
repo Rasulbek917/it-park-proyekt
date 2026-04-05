@@ -10,85 +10,84 @@ export const renderTeacher = async () => {
     // Main Content
     const allCourses = await getCourses();
     const students = getAllUsers().filter(u => u.role === 'student');
-    // Simplified logic: Assume teacher has access to all courses, or filter by teacher role if needed.
-    // For mock simplicity, we show courses and let teacher add stuff to them.
     
-    // We will render a complex dashboard for LMS Teacher.
+    // 1. Teacher sees only their own courses
+    const myCourses = allCourses.filter(c => c.teacher === currentUser.uid);
+    const assignments = JSON.parse(localStorage.getItem('mockStudentAssignments')) || [];
+    
     const contentHTML = `
         <div class="dashboard-content fade-in-up">
-            <h2 class="mb-4 slide-right">O'qituvchi Paneli</h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 mb-8">
-                <div class="card hover-scale">
-                    <div class="card-body">
-                        <h3 class="mb-4">Yangi Video Yuklash</h3>
-                        <form id="addVideoForm">
-                            <div class="form-group">
-                                <label class="form-label">Kursni Tanlang</label>
-                                <select id="vidCourse" class="form-input" required>
-                                    ${allCourses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Video Nomi</label>
-                                <input type="text" id="vidTitle" class="form-input" required>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Havola (URL)</label>
-                                <input type="url" id="vidUrl" class="form-input" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary">Yuklash</button>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card hover-scale">
-                    <div class="card-body">
-                        <h3 class="mb-4">Oylik Imtihon Bahosi</h3>
-                        <form id="addExamForm">
-                            <div class="form-group">
-                                <label class="form-label">O'quvchini Tanlang</label>
-                                <select id="examStudent" class="form-input" required>
-                                    ${students.map(s => `<option value="${s.email}">${s.name} (${s.email})</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Olingan Ball (0-100)</label>
-                                <input type="number" id="examScore" class="form-input" max="100" min="0" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary">Baho qo'yish</button>
-                        </form>
-                        <p class="text-muted mt-4" style="font-size: 0.8rem;">Eslatma: Agar o'quvchi 60 balldan kam olsa, tizim uning darslik videolariga ruxsatini avtomatik qulflaydi.</p>
-                    </div>
-                </div>
+            <div class="flex justify-between items-center mb-6 border-b border-color pb-4">
+                <h2 class="slide-right text-gradient m-0" style="font-size: 1.8rem;">O'qituvchi Paneli: Mening Guruhlarim</h2>
             </div>
 
-            <!-- Tasks Block -->
-            <div class="card mb-8">
-                <div class="card-body">
-                    <h3 class="mb-4">Topshiriq (Vazifa) Qo'shish</h3>
-                    <form id="addTaskForm" class="flex gap-4" style="align-items:flex-end;">
-                        <div class="form-group" style="flex:1;">
-                            <label class="form-label">Kurs</label>
-                            <select id="taskCourse" class="form-input" required>
-                                ${allCourses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
+            <!-- Stats: My Groups -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                ${myCourses.map(c => {
+                    const studentCount = assignments.filter(a => a.courseId === c.id).length;
+                    return `
+                        <div class="card premium-card hover-scale custom-gradient-2 border-l-4 border-accent">
+                            <div class="card-body p-6 flex justify-between items-center">
+                                <div>
+                                    <p class="text-xs uppercase tracking-widest font-bold text-white opacity-80 mb-2">${c.title}</p>
+                                    <h3 class="text-4xl font-black">${studentCount} <span class="text-lg opacity-60 font-normal">ta o'quvchi</span></h3>
+                                </div>
+                                <div class="text-6xl opacity-20">👥</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+                ${myCourses.length === 0 ? `<div class="col-span-3 text-center py-10 opacity-50"><span class="text-4xl mb-4 d-block">📦</span> Hozircha sizga hech qanday guruh biriktirilmagan.</div>` : ''}
+            </div>
+
+            <!-- Unified Add Lesson Form -->
+            ${myCourses.length > 0 ? `
+            <div class="card premium-card mb-8 w-full">
+                <div class="card-body p-8">
+                    <h3 class="mb-6 font-bold text-xl flex items-center gap-2"><span class="text-accent bg-white bg-opacity-10 p-2 rounded-lg">📚</span> Yangi Dars va Uyga Vazifa Qo'shish</h3>
+                    <form id="addLessonForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group mb-0 md:col-span-2">
+                            <label class="form-label font-bold text-sm uppercase tracking-wider opacity-80 mb-2">Qaysi Guruhga Pablis Qilamiz?</label>
+                            <select id="lessonCourse" class="form-input premium-input" required>
+                                ${myCourses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
                             </select>
                         </div>
-                        <div class="form-group" style="flex:2;">
-                            <label class="form-label">Vazifa Sharti</label>
-                            <input type="text" id="taskDesc" class="form-input" required>
+                        <div class="form-group mb-0">
+                            <label class="form-label font-bold text-sm">Dars Mavzusi</label>
+                            <input type="text" id="lessonTitle" class="form-input premium-input" placeholder="Masalan: 5-Dars. React Hooks" required>
                         </div>
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-primary">Vazifa berish</button>
+                        <div class="form-group mb-0">
+                            <label class="form-label font-bold text-sm">Video Havola (URL)</label>
+                            <input type="url" id="lessonVideo" class="form-input premium-input" placeholder="https://youtube.com/..." required>
+                        </div>
+                        <div class="form-group mb-0 md:col-span-2">
+                            <label class="form-label font-bold text-sm">Uyga Vazifa Sharti</label>
+                            <textarea id="lessonTaskDesc" class="form-input premium-input" placeholder="Amaliy mashg'ulot shartlarini batafsil yozing..." rows="3" required></textarea>
+                        </div>
+                        <div class="form-group mb-0 md:col-span-2">
+                            <label class="form-label font-bold text-sm mb-2 d-block">Qo'shimcha Fayl (Ixtiyoriy)</label>
+                            <div class="p-4 rounded-xl" style="background: rgba(0,0,0,0.2); border: 1px dashed rgba(255,255,255,0.2);">
+                                <input type="file" id="lessonFile" class="text-sm w-full opacity-80" accept=".pdf,.zip,.docx,.rar,.png,.jpg">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 mt-4 border-t border-color pt-6">
+                            <button type="submit" class="btn btn-accent w-full py-4 text-lg uppercase tracking-wider shadow-lg">Darsni Saqlash va O'quvchilarga Yuborish 🚀</button>
                         </div>
                     </form>
                 </div>
             </div>
+            ` : ''}
 
             <!-- Submissions to Review -->
-            <h3 class="mb-4">Tekshirilishi kerak bo'lgan vazifalar</h3>
-            <div class="table-container" id="submissionsWrapper">
-                <!-- Loaded dynamically -->
+            <div class="card premium-card">
+                <div class="card-body p-0">
+                    <div class="p-6 border-b border-color flex items-center justify-between">
+                        <h3 class="m-0 text-xl font-bold">Tekshirilishi kerak bo'lgan vazifalar</h3>
+                    </div>
+                    <div class="table-container premium-table-wrapper" id="submissionsWrapper">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
             </div>
         </div>
     `;
@@ -99,37 +98,47 @@ export const renderTeacher = async () => {
     container.appendChild(contentDiv);
 
     // Event Listeners
-    container.querySelector('#addVideoForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await addVideo({
-            courseId: container.querySelector('#vidCourse').value,
-            title: container.querySelector('#vidTitle').value,
-            url: container.querySelector('#vidUrl').value
-        });
-        alert('Video saqlandi!');
-        container.querySelector('#addVideoForm').reset();
-    });
+    const addLessonForm = container.querySelector('#addLessonForm');
+    if(addLessonForm) {
+        addLessonForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = "Yuklanmoqda...";
 
-    container.querySelector('#addExamForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await addExamScore(
-            container.querySelector('#examStudent').value,
-            'c1', // mock default
-            parseInt(container.querySelector('#examScore').value)
-        );
-        alert('Imtihon bahosi saqlandi!');
-        container.querySelector('#addExamForm').reset();
-    });
+            try {
+                const cId = container.querySelector('#lessonCourse').value;
+                const title = container.querySelector('#lessonTitle').value;
+                const url = container.querySelector('#lessonVideo').value;
+                const desc = container.querySelector('#lessonTaskDesc').value;
+                const fileInput = container.querySelector('#lessonFile');
+                let fileName = null;
+                if(fileInput.files.length > 0) {
+                    fileName = fileInput.files[0].name; // Mocking file name presence
+                }
 
-    container.querySelector('#addTaskForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await addTask({
-            courseId: container.querySelector('#taskCourse').value,
-            description: container.querySelector('#taskDesc').value
+                // Add Video
+                await addVideo({
+                    courseId: cId,
+                    title: title,
+                    url: url
+                });
+                // Add Task associated with the lesson
+                await addTask({
+                    courseId: cId,
+                    description: desc + (fileName ? `\n(Biriktirilgan fayl: ${fileName})` : '')
+                });
+
+                alert("Dars va Vazifalar muvaffaqiyatli saqlandi va o'quvchilarga yuborildi!");
+                addLessonForm.reset();
+            } catch(e) {
+                alert("Xatolik: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = "Darsni Saqlash va O'quvchilarga Yuborish 🚀";
+            }
         });
-        alert("Topshiriq barcha o'quvchilarga yuborildi!");
-        container.querySelector('#addTaskForm').reset();
-    });
+    }
 
     // Submissions Loading
     const loadSubmissions = async () => {
@@ -137,21 +146,23 @@ export const renderTeacher = async () => {
         const pending = subs.filter(s => s.status === 'pending');
         const wrapper = container.querySelector('#submissionsWrapper');
         if(pending.length === 0) {
-            wrapper.innerHTML = `<p style="padding:1rem;">Hozircha tekshiriladigan vazifalar yo'q.</p>`;
+            wrapper.innerHTML = `<p class="p-8 text-center text-muted opacity-60 text-lg">Xotirjam bo'lishingiz mumkin, tekshiriladigan hamma narsa tekshirilgan. ✅</p>`;
             return;
         }
 
         wrapper.innerHTML = `
-            <table>
-                <thead><tr><th>O'quvchi</th><th>Javob Havolasi</th><th>Harakatlar</th></tr></thead>
+            <table class="premium-table w-full">
+                <thead><tr><th class="py-4 px-6 text-left opacity-60">O'quvchi Email</th><th class="py-4 px-6 text-left opacity-60">Javob Havolasi</th><th class="py-4 px-6 text-right opacity-60">Harakatlar</th></tr></thead>
                 <tbody>
                     ${pending.map(s => `
-                        <tr>
-                            <td>${s.studentEmail}</td>
-                            <td><a href="${s.fileUrl}" style="color:var(--accent-color); text-decoration:underline;" target="_blank">Faylni ko'rish</a></td>
-                            <td class="flex gap-4">
-                                <button class="btn btn-outline btn-grade" data-id="${s.id}" data-action="Bajarildi" style="color:var(--accent-color); border-color:var(--accent-color);">Bajarildi</button>
-                                <button class="btn btn-outline btn-grade" data-id="${s.id}" data-action="Xato" style="color:red; border-color:red;">Xato</button>
+                        <tr class="hover-bg-light border-b border-color">
+                            <td class="py-4 px-6 font-mono">${s.studentEmail}</td>
+                            <td class="py-4 px-6"><a href="${s.fileUrl}" class="text-accent underline text-sm" target="_blank">Faylni/Manbani ko'rish</a></td>
+                            <td class="py-4 px-6 text-right">
+                                <div class="flex justify-end gap-3">
+                                    <button class="btn btn-outline btn-grade text-green-400 border-green-500 hover:bg-green-500 hover:text-white" data-id="${s.id}" data-action="Bajarildi">Qabul qilish</button>
+                                    <button class="btn btn-outline btn-grade text-red-500 border-red-500 hover:bg-red-600 hover:text-white" data-id="${s.id}" data-action="Xato">Xato / Qaytarish</button>
+                                </div>
                             </td>
                         </tr>
                     `).join('')}
